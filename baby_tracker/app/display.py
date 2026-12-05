@@ -103,10 +103,14 @@ async def compute_payloads(db, cfg) -> dict:
 
 
 def device_lang(cfg) -> str:
-    """The language the Baby Remote renders in.
+    """The language of everything the server writes: the Baby Remote, the
+    Home Assistant alerts, the summaries.
 
-    "auto" has no browser to ask on the server side, so it resolves to English.
-    Set `language` explicitly in the add-on config to translate the device.
+    SDD-010: the add-on option when it names a language; otherwise the
+    language last picked in the app (the server has no browser of its own to
+    ask); otherwise English.
     """
     lang = getattr(cfg, "language", "auto") or "auto"
-    return "en" if lang == "auto" else lang
+    if lang != "auto":
+        return lang
+    return i18n.app_language(getattr(cfg, "data_dir", None)) or "en"

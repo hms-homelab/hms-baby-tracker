@@ -316,7 +316,11 @@ def create_app(cfg: Config | None = None) -> FastAPI:
         if logged_at is None and event_type == "temperature" and value is not None:
             c = (value - 32) * 5 / 9 if (value_unit and "F" in value_unit) else value
             if c >= cfg.fever_threshold_c:
-                ft, fm = "🌡️ Fever", f"Temperature {ingest._fmt_value(value, value_unit)} — at/above the fever threshold."
+                # SDD-010: in the alert's language, like every other alert
+                lang = display.device_lang(cfg)
+                ft = "🌡️ " + i18n.t("alert.feverTitle", lang, cfg.data_dir)
+                fm = i18n.t("alert.feverMsg", lang, cfg.data_dir,
+                            value=ingest._fmt_value(value, value_unit))
                 await mqtt.publish_alert("fever", ft, fm, {"value": value, "unit": value_unit})
         # Contraction AI assessment (n8n "Contraction AI Assessment" webhook).
         # No-op unless ollama_enabled; runs after the event is stored so the
@@ -487,6 +491,8 @@ def create_app(cfg: Config | None = None) -> FastAPI:
         return {"default_tab": tab, "fever_threshold_c": cfg.fever_threshold_c,
                 "measurement_system": system, "summary_enabled": cfg.summary_enabled,
                 "timezone": cfg.timezone, "language": cfg.language,
+                # SDD-010: what alerts, the remote and summaries are written in
+                "server_language": display.device_lang(cfg),
                 "hidden_modules": hidden,
                 "time_format": normalize_time_format(cfg.time_format),
                 "addon_slug": await addon_slug()}
@@ -760,6 +766,21 @@ def create_app(cfg: Config | None = None) -> FastAPI:
         d = i18n.override_dir(cfg.data_dir)
         d.mkdir(parents=True, exist_ok=True)
         return d / f"{lang}.json"
+
+    # SDD-010: the language picked in the app's menu becomes the server's, for
+    # alerts, the Baby Remote and summaries, unless the add-on option names one.
+    @app.put("/api/language")
+    async def put_language(body: dict = Body(...)):
+        code = body.get("language")
+        if code in (None, "", "auto"):
+            i18n.set_app_language(cfg.data_dir, None)
+        elif code in i18n.available():
+            i18n.set_app_language(cfg.data_dir, code)
+        else:
+            return JSONResponse({"ok": False, "error": "unknown_language"}, status_code=400)
+        with contextlib.suppress(Exception):
+            await reminders.refresh_display()
+        return {"ok": True, "server_language": display.device_lang(cfg)}
 
     @app.get("/api/i18n/catalog")
     async def i18n_catalog(lang: str = "en"):

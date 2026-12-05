@@ -125,7 +125,7 @@ class Reminders:
     async def fire_supply_reminder(self, supply: dict, reasons: list) -> None:
         """Deliver one supply reminder over MQTT (shared by the sweep and the
         immediate threshold-cross path in the ingest funnel)."""
-        title, message = supplies.reminder_text(supply, reasons)
+        title, message = supplies.reminder_text(supply, reasons, t=self._t)
         if self.mqtt is not None:
             kind = "supply_low" if "low" in reasons else "supply_due"
             tag = {"supply": {k: supply.get(k) for k in ("id", "category", "name")}}
@@ -384,17 +384,26 @@ class Reminders:
     def _d(self, key: str, **vars) -> str:
         return i18n.device(key, self._lang(), getattr(self.cfg, "data_dir", None), **vars)
 
+    def _label(self, prefix: str, raw: str) -> str:
+        """A raw DB value ("bottle", "left") in the alert's language (SDD-010);
+        a value the catalog does not know reads as itself, not as its key."""
+        key = prefix + raw
+        out = self._t(key)
+        return raw if out == key else out
+
     async def _fire_pump(self, side: str, pump_time: str) -> None:
         title = "🤱 " + self._t("alert.pumpTitle")
-        message = self._t("alert.pumpMsg", side=side, time=pump_time,
-                          hours=self._hrs(self.cfg.pump_hours))
+        message = self._t("alert.pumpMsg", side=self._label("alert.side.", side) if side else side,
+                          time=pump_time, hours=self._hrs(self.cfg.pump_hours))
         if self.mqtt is not None:
             with contextlib.suppress(Exception):
                 await self.mqtt.publish_alert("pump_reminder", title, message, {"side": side})
 
     async def _fire_feed(self, subtype: str, feed_time: str) -> None:
         title = "🍼 " + self._t("alert.feedTitle")
-        what = f" ({subtype})" if subtype else ""
+        # SDD-010: the subtype is a raw DB value; the alert used to say "bottle"
+        # in every language while the device banner below translated it.
+        what = f" ({self._label('alert.sub.', subtype)})" if subtype else ""
         message = self._t("alert.feedMsg", what=what, time=feed_time,
                           hours=self._hrs(self.cfg.feed_hours))
         # Transient OLED banner on the device (n8n "Notify Device" node).

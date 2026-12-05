@@ -99,6 +99,32 @@ def override_dir(data_dir) -> Path:
     return Path(data_dir) / "i18n"
 
 
+#: SDD-010: the language last picked in the app, kept beside the editor's
+#: overrides so it survives add-on updates. Not a catalog: no `.json` suffix.
+APP_LANGUAGE_FILE = "app_language"
+
+
+def app_language(data_dir) -> str | None:
+    """The language last picked in the app's menu (SDD-010), or None."""
+    if data_dir is None:
+        return None
+    try:
+        code = (override_dir(data_dir) / APP_LANGUAGE_FILE).read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    return code if code in available() else None
+
+
+def set_app_language(data_dir, code: str | None) -> None:
+    """Remember the app's language for server-side text; None forgets it."""
+    path = override_dir(data_dir) / APP_LANGUAGE_FILE
+    if code:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(code, encoding="utf-8")
+    elif path.exists():
+        path.unlink()
+
+
 def shipped(lang: str) -> dict:
     """The catalog baked into the image, untouched by the editor."""
     return _read(I18N_DIR / f"{lang}.json")

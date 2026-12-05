@@ -1744,6 +1744,10 @@
     I18N.setOverride(code);
     closeLangMenu();
     I18N.load(code || I18N.autoLocale).then(applyLanguage);
+    // SDD-010: a language picked here is also the server's, so Home Assistant
+    // alerts, the Baby Remote and summaries follow it ("Automatic" sends what
+    // it resolves to on this device). The add-on option still wins if set.
+    apiSend("PUT", "api/language", { language: code || I18N.autoLocale }).catch(function () {});
   }
 
   function wireLangPicker() {
