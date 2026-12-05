@@ -56,7 +56,11 @@ an SDD first. This SDD is that SDD. Open decisions:
 **Decided (maintainer, 2026-12-04):** the feature is accepted and lands in the
 contributor's order, as small PRs: (1) the fixes, (2) the data model, (3) the
 feed sheet, (4) the Stats tab, built on SDD-009's time windows and UTC
-`logged_at`. Still open: the old-notes reader (decision 4).
+`logged_at`.
+
+**Decided (maintainer, 2026-12-05):** the old-notes reader is in (decision 4), as
+an opt-in tool that shows its preview before it writes anything. It lands after
+the data model PR, since it fills the new columns.
 
 ## 4. Review checklist for each PR
 
