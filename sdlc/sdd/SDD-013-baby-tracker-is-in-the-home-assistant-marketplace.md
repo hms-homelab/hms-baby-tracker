@@ -1,8 +1,9 @@
 # SDD-013: Baby Tracker is in the Home Assistant Marketplace
 
 Status: APPROVED 2026-12-05, Albin: "yes go" (decisions in section 10). Add-on side
-BUILT on branch `sdd013-ha-watch` (section 11), not released; the integration repo not
-started
+BUILT on branch `sdd013-ha-watch` (section 11), not released. Integration repo
+`hms-homelab/hms-baby-remote-homeassistant` created 2026-12-05 at 1.0.0 (Albin: "yes do
+create the repo at 1.0.0"), CI green, no release yet (section 12)
 Origin: Albin, 2026-12-05: "I want to do that with the add on of the hms-baby-tracker,
 but we need to create an integration that works with it"
 Baseline: 2026.5.4 (`main` 100ff07)
@@ -236,3 +237,21 @@ gets a note on the issue once the table lands.
   routes); the contraction assessment is not stored, so the integration's two
   assessment sensors start empty after an add-on restart until the next assessment
   (MQTT keeps it retained).
+
+## 12. The integration repo (2026-12-05)
+
+- `hms-homelab/hms-baby-remote-homeassistant`, public, MIT, first commit d949c14,
+  `manifest.json` version 1.0.0. Built from `cpapdash-homeassistant` 1.0.1 (client,
+  push coordinator, takeover keeping entity ids, config flow) with: buttons that POST
+  their `press`, the `event`/`alert` frames fired as `hms_baby_remote_event` and
+  `hms_baby_remote_alert`, eight services (`log_event`, `add_note`, `generate_summary`,
+  `reminder_log`, `reminder_snooze`, `supply_adjust`, `supply_refill`,
+  `checklist_reset`) over the tracker's existing routes, translations en, nl, es, fr.
+- CI on the first push: hassfest, the HACS action and the tests all green. 52 tests,
+  90% coverage (floor 80%), Home Assistant 2026.10.4.
+- Protection as `cpapdash-homeassistant`: signed commits, one approving review, no
+  force push or deletion on `main`, required checks hassfest, hacs and tests, branch
+  creation for admins only.
+- Not yet: the GitHub release (after the proof on the hub's Home Assistant and Albin's
+  OK on the screenshots), the Marketplace link in the add-on README, the `hacs/default`
+  PR.
