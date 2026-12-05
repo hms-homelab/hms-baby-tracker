@@ -100,6 +100,15 @@ BUTTONS = [
     ("tummy", "Tummy", "tummy_time", ""),
 ]
 
+# SDD-011: a contraction per intensity, so a Zigbee or WiFi button can log one
+# through Home Assistant. Published only while the Contractions tab is shown
+# (SDD-005 `tab.contractions`); hiding the tab clears them.
+CONTRACTION_BUTTONS = [
+    ("contraction_mild", "Contraction Mild", "contraction", "mild"),
+    ("contraction_medium", "Contraction Medium", "contraction", "medium"),
+    ("contraction_intense", "Contraction Intense", "contraction", "intense"),
+]
+
 
 class MqttBridge:
     def __init__(self, cfg, db=None):
@@ -421,12 +430,18 @@ class MqttBridge:
                     **common,
                 }), qos=1, retain=True)
         # buttons
-        for oid, name, et, st in BUTTONS:
+        contractions_shown = "tab.contractions" not in (getattr(self.cfg, "hidden_modules", None) or [])
+        for oid, name, et, st in BUTTONS + CONTRACTION_BUTTONS:
+            topic = f"{DISCOVERY_PREFIX}/button/baby_tracker/{oid}/config"
+            if et == "contraction" and not contractions_shown:
+                # an empty retained config removes the entity from Home Assistant
+                await c.publish(topic, "", qos=1, retain=True)
+                continue
             press = {"event_type": et}
             if st:
                 press["event_subtype"] = st
             await c.publish(
-                f"{DISCOVERY_PREFIX}/button/baby_tracker/{oid}/config",
+                topic,
                 json.dumps({
                     "name": name,
                     "unique_id": f"baby_btn_{oid}",

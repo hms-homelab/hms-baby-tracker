@@ -104,6 +104,41 @@ fewer diapers than yesterday, a fever).
 </p>
 <p align="center"><em>The companion ESP32 Baby Remote: one-tap logging over MQTT, with a 0.96" OLED showing last feed, last pump and the next-pump reminder. Optional; the add-on works on its own.</em></p>
 
+## Logging contractions from a remote
+
+While the Contractions tab is shown, Home Assistant gets three buttons:
+**Contraction Mild**, **Contraction Medium** and **Contraction Intense**. Point any
+Zigbee or WiFi button at them and one press logs a contraction with its time and
+intensity, no app to open. Tap the row in the journal later to add a note or fix
+the time.
+
+A Zigbee button through an automation (replace the trigger with your button's):
+
+```yaml
+automation:
+  - alias: "Contraction button"
+    trigger:
+      - platform: device
+        domain: mqtt
+        device_id: YOUR_BUTTON_DEVICE_ID
+        type: action
+        subtype: single
+    action:
+      - service: button.press
+        target:
+          entity_id: button.baby_tracker_contraction_medium
+```
+
+Or publish straight to MQTT, from anything that can:
+
+```json
+topic:   baby/remote/event
+payload: {"event_type": "contraction", "event_subtype": "mild"}
+```
+
+`event_subtype` is `mild`, `medium` or `intense`. Optional: `"note": "..."`, and
+`"logged_at": "2026-12-04T03:12:00-05:00"` to log one you are entering late.
+
 ## Install
 
 1. **Settings → Add-ons** (shown as **Apps** on HA 2026.2+) → **Add-on Store** →
