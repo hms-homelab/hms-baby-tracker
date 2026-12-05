@@ -4,7 +4,9 @@ Status: APPROVED 2026-12-05, Albin: "yes go" (decisions in section 10). Add-on s
 RELEASED in 2026.6.0 (2026-12-05, PR #18; Albin: "verion 1.0.1 yes", then 2026.6.0
 because Home Assistant reads 1.0.1 as older than 2026.5.4). Integration repo
 `hms-homelab/hms-baby-remote-homeassistant` created 2026-12-05 at 1.0.0 (Albin: "yes do
-create the repo at 1.0.0"), CI green, no release yet (section 12)
+create the repo at 1.0.0"), RELEASED v1.0.0 2026-12-05 after the proof on the hub
+(section 13). Supervisor discovery needs the add-on's 2026.6.1. Left: the `hacs/default`
+PR from Albin's account
 Origin: Albin, 2026-12-05: "I want to do that with the add on of the hms-baby-tracker,
 but we need to create an integration that works with it"
 Baseline: 2026.5.4 (`main` 100ff07)
@@ -253,6 +255,30 @@ gets a note on the issue once the table lands.
 - Protection as `cpapdash-homeassistant`: signed commits, one approving review, no
   force push or deletion on `main`, required checks hassfest, hacs and tests, branch
   creation for admins only.
-- Not yet: the GitHub release (after the proof on the hub's Home Assistant and Albin's
-  OK on the screenshots), the Marketplace link in the add-on README, the `hacs/default`
-  PR.
+- Not yet: the `hacs/default` PR (Albin's personal account, D8).
+
+## 13. Proven on the hub's Home Assistant, and released (2026-12-05)
+
+On Home Assistant 2026.12.0 at the hub, with the add-on installed fresh for the test
+(Albin: "go ahead and instal it again"), SQLite, MQTT to the hub's broker:
+
+- MQTT discovery from the shared table: the same 27 entities.
+- Supervisor discovery did not work on 2026.6.0: the add-on logged "no supervisor token
+  found". Cause, proven: `run.sh` began `#!/usr/bin/env bashio`, and s6-overlay resets
+  the environment unless the script uses `with-contenv`. 2026.6.1 (Albin: "Yes,
+  2026.6.1") starts it with `#!/usr/bin/with-contenv bashio`; the token arrives, the
+  slug resolves and `POST /discovery` answers 200. After a restart Home Assistant offered
+  "Baby Tracker · HMS Baby Remote" under Discovered.
+- Takeover: all 27 entities to the integration, same entity ids, no `_2`, MQTT device
+  removed, no retained discovery configs left, `baby/state` still published, history
+  continuous. Button press, `add_note`, `log_event`, `checklist_reset`, and the
+  `hms_baby_remote_event` and `hms_baby_remote_alert` events all seen live.
+- Removal first gave five `_2` entity ids: Home Assistant drops the entry's registry
+  entries only after `async_remove_entry` returns, and the tracker republishes MQTT
+  discovery on release. Integration PR #1 frees the ids first; proven on the hub.
+- The phone automation that notifies on `baby/*` was paused during the event checks; one
+  MQTT button test before the pause reached both phones.
+- Albin's OK on the screenshots ("lookd good"). Released: integration v1.0.0 (PR #1
+  merged, 0de7ccb, GitHub release, CI green); the Marketplace link is in this README.
+  Then the test install was removed from the hub ("and remove the tracker"): integration
+  entry, add-on, the 31 retained MQTT messages, the integration files.
