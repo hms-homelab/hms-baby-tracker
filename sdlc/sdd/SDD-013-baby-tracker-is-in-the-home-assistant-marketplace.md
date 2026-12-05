@@ -1,6 +1,9 @@
 # SDD-013: Baby Tracker is in the Home Assistant Marketplace
 
-Status: APPROVED 2026-12-05, Albin: "yes go" (decisions in section 10), nothing built
+Status: APPROVED 2026-12-05, Albin: "yes go" (decisions in section 10). Add-on side
+BUILT on branch `sdd013-ha-watch` (section 11), not released. Integration repo
+`hms-homelab/hms-baby-remote-homeassistant` created 2026-12-05 at 1.0.0 (Albin: "yes do
+create the repo at 1.0.0"), CI green, no release yet (section 12)
 Origin: Albin, 2026-12-05: "I want to do that with the add on of the hms-baby-tracker,
 but we need to create an integration that works with it"
 Baseline: 2026.5.4 (`main` 100ff07)
@@ -35,8 +38,10 @@ and the Baby Tracker device never appears.
   - 1 sensor only while `summary_enabled`: daily summary (`baby_summary`).
   - 14 buttons (`BUTTONS`, unique_ids `baby_btn_<oid>`), each publishes
     `{"event_type","event_subtype"}` on `baby/remote/event`.
-  - 3 contraction buttons (SDD-011), only while the Contractions tab is shown.
-  - So 24 entities on a default install, 30 with everything on.
+  - 3 contraction buttons (SDD-011), only while the Contractions tab is shown
+    (shown by default).
+  - So 27 entities on a default install, 30 with everything on (counted from the
+    published configs, `tests/fixtures/discovery_golden.json`).
 - **MQTT that is not Home Assistant**: the Baby Remote (ESP32) uses `baby/remote/event`,
   `baby/remote/display`, `baby/remote/alert`, `baby/remote/reminder` and the history
   backfill topics. Automations can trigger on `baby/event` (every logged event) and
@@ -192,3 +197,61 @@ Answered one by one, each against the recommendation above.
 Consequence of D9 for section 8: step 2 starts now on `main` 100ff07. The shared entity
 table is the one place SDD-012 has to touch for Home Assistant, so the contributor's branch
 gets a note on the issue once the table lands.
+
+## 11. What was built (add-on side, branch `sdd013-ha-watch`, 2026-12-05)
+
+- `app/ha.py`: `ENTITIES`, the one table (30 entries: 13 sensors and binary sensors with
+  their MQTT template and the same value computed in Python, 17 buttons with their
+  `/api/event` body, each with the condition that shows it). `HaHub` serves the watch
+  route and keeps the owner in `/data/ha_owner.json`; `server_id` is a random
+  `baby_<12 hex>` minted once in `/data/server_id` (not the hosted-summary token).
+- `app/mqtt.py`: discovery is built from the table. Parity test
+  (`tests/test_sdd013.py`) against the configs published before this change, captured
+  in `tests/fixtures/discovery_golden.json` for three installs (default, everything on,
+  Contractions hidden). Every `publish_*` tells the hub first, before the broker check,
+  so the integration gets each change with no broker at all.
+- Frames: `snapshot` (server, one device `baby_tracker`, entities; a button entity
+  carries `press` = method, path, body, and no state; `actions` is empty), `state`,
+  `event` (what `baby/event` carries), `alert` (what `baby/alert` carries), `pong`. A
+  `state` frame goes out only when an entity's value changed.
+- Routes: `GET`/`PUT`/`DELETE /api/ha/owner`. `PUT` answers 409 with the owner's name
+  when another Home Assistant owns it, 503 while MQTT is set up but its broker is away;
+  on success MQTT discovery is cleared (an empty retained config per entity). `DELETE`
+  brings it back. `/api/config` adds `server_id`, `version`, `features: ["ha_watch"]`.
+- Supervisor discovery: `discovery: [hms_baby_remote]` in `config.yaml`; at start the
+  add-on posts `{"service":"hms_baby_remote","config":{"host":<hostname>,"port":8099}}`
+  to the Supervisor, with the hostname from the same `/addons/self/info` answer the slug
+  comes from (and on its retry cooldown). Checked in the Supervisor and Home Assistant
+  sources: the Supervisor accepts any service the add-on lists, and Home Assistant
+  starts the config flow of the integration whose domain is that service.
+- Both images carry `VERSION`, so the snapshot and `/api/config` report it.
+- `websockets==13.1` in `requirements.txt`: without a websocket library uvicorn
+  answers every upgrade with 404, so the watch route was dead under uvicorn while the
+  TestClient tests passed. Found by running the integration's own client against the
+  add-on under uvicorn; a test now holds the dependency.
+- Tests: 229 pass (211 before, 18 new). End to end under uvicorn with the
+  integration's client: 27-entity snapshot, a button press arriving as two `state`
+  frames and an `event`, a note as an `event`, a second claim refused, release.
+- Not built here: the services (D3) need no new add-on route, they call the existing
+  ones (`/api/event`, `/api/note`, `/api/summary`, the reminder, supply and checklist
+  routes); the contraction assessment is not stored, so the integration's two
+  assessment sensors start empty after an add-on restart until the next assessment
+  (MQTT keeps it retained).
+
+## 12. The integration repo (2026-12-05)
+
+- `hms-homelab/hms-baby-remote-homeassistant`, public, MIT, first commit d949c14,
+  `manifest.json` version 1.0.0. Built from `cpapdash-homeassistant` 1.0.1 (client,
+  push coordinator, takeover keeping entity ids, config flow) with: buttons that POST
+  their `press`, the `event`/`alert` frames fired as `hms_baby_remote_event` and
+  `hms_baby_remote_alert`, eight services (`log_event`, `add_note`, `generate_summary`,
+  `reminder_log`, `reminder_snooze`, `supply_adjust`, `supply_refill`,
+  `checklist_reset`) over the tracker's existing routes, translations en, nl, es, fr.
+- CI on the first push: hassfest, the HACS action and the tests all green. 52 tests,
+  90% coverage (floor 80%), Home Assistant 2026.10.4.
+- Protection as `cpapdash-homeassistant`: signed commits, one approving review, no
+  force push or deletion on `main`, required checks hassfest, hacs and tests, branch
+  creation for admins only.
+- Not yet: the GitHub release (after the proof on the hub's Home Assistant and Albin's
+  OK on the screenshots), the Marketplace link in the add-on README, the `hacs/default`
+  PR.

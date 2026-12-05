@@ -14,6 +14,8 @@ RUN pip3 install --no-cache-dir -r /app/requirements.txt
 # main.py resolves WEB_DIR as <parent-of-app>/web, so `web` lives next to `app`.
 COPY app/ /app/app/
 COPY web/ /app/web/
+# The version the HMS Baby Remote integration is shown (SDD-013).
+COPY VERSION /app/VERSION
 
 # Add-on entrypoint.
 COPY run.sh /run.sh

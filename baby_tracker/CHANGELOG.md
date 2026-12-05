@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **new: Home Assistant without MQTT, for the HMS Baby Remote integration
+  (SDD-013).** A websocket at `/api/ha/watch` sends the add-on's entities once on
+  connect and then each change as it happens, plus every logged event and alert.
+  The add-on announces itself to Home Assistant through the Supervisor, so the
+  integration shows up under Discovered. When the integration is set up it takes
+  the entities over from MQTT discovery (`/api/ha/owner`), keeping their entity
+  ids, so nothing shows twice; removing it brings MQTT discovery back. The Baby
+  Remote and every other `baby/*` topic are unchanged. MQTT discovery now comes
+  from the same entity table, and publishes exactly the configs it did before.
+
 ## 2026.5.4 - 2026-09-05
 
 - **fixed: a Supervisor lookup that fails no longer fails silently forever.** The
