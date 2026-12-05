@@ -23,6 +23,8 @@ import logging
 
 import aiomqtt
 
+from . import ha
+
 log = logging.getLogger("baby.mqtt")
 
 STATE_TOPIC = "baby/state"
@@ -57,63 +59,29 @@ SUMMARY_TOPIC = "baby/summary"  # retained {"text","time","source"} AI daily sum
 HISTORY_CHUNK = 200  # events per replay message
 DISCOVERY_PREFIX = "homeassistant"
 
-DEVICE = {
-    "identifiers": ["baby_tracker"],
-    "name": "Baby Tracker",
-    "manufacturer": "Smart Home Maestro",
-    "model": "Baby Tracker App",
-}
+# What Home Assistant shows lives in app/ha.py (SDD-013), read by both MQTT
+# discovery here and the integration's watch route.
+DEVICE = ha.DEVICE
 
-# (object_id, friendly name, value_template, unit, device_class)
-# "Last Feed"/"Last Diaper" are timestamp sensors (the actual event time), NOT a
-# minute count: a snapshot count published into retained state is frozen between
-# publishes (reads 0 right after a log) and the entity's last-changed is polluted
-# by unrelated edits/deletes (issue #6). As a timestamp device_class HA renders a
-# live, self-ticking "X minutes ago" that tracks the real event and nothing else.
-SENSORS = [
-    ("last_feed", "Last Feed", "{% if value_json.last_feed_at %}{{ value_json.last_feed_at }}{% endif %}", None, "timestamp"),
-    ("last_diaper", "Last Diaper", "{% if value_json.last_diaper_at %}{{ value_json.last_diaper_at }}{% endif %}", None, "timestamp"),
-    ("last_sleep", "Last Sleep", "{% if value_json.last_sleep_at %}{{ value_json.last_sleep_at }}{% endif %}", None, "timestamp"),
-    ("feeds_today", "Feeds Today", "{{ value_json.feeds_today }}", None, None),
-    ("diapers_today", "Diapers Today", "{{ value_json.diapers_today }}", None, None),
-    ("sleep_today", "Sleep Today", "{{ value_json.sleep_total_today }}", None, None),
-    ("contractions_today", "Contractions Today", "{{ value_json.contractions_today }}", None, None),
-    ("get_ready", "Get Ready", "{{ value_json.checklist_done }}/{{ value_json.checklist_total }}", None, None),
-    ("supplies_low", "Low Supplies", "{{ value_json.supplies_low }}", None, None),
-]
-
-# (object_id, friendly name, event_type, event_subtype)
-BUTTONS = [
-    ("breast", "Breast", "feed", "breast"),
-    ("bottle", "Bottle", "feed", "bottle"),
-    ("solid", "Solid", "feed", "solid"),
-    ("pump_left", "Pump L", "pump", "left"),
-    ("pump_right", "Pump R", "pump", "right"),
-    ("pee", "Pee", "diaper", "pee"),
-    ("poop", "Poop", "diaper", "poop"),
-    ("both", "Both", "diaper", "both"),
-    ("change", "Change", "diaper", "change"),
-    ("sleep_start", "Sleep Start", "sleep", "start"),
-    ("sleep_end", "Sleep End", "sleep", "end"),
-    ("bath", "Bath", "bath", ""),
-    ("medicine", "Medicine", "medicine", ""),
-    ("tummy", "Tummy", "tummy_time", ""),
-]
-
-# SDD-011: a contraction per intensity, so a Zigbee or WiFi button can log one
-# through Home Assistant. Published only while the Contractions tab is shown
-# (SDD-005 `tab.contractions`); hiding the tab clears them.
+# SDD-011: (object_id, name, event_type, event_subtype) of the contraction
+# buttons, published only while the Contractions tab is shown.
 CONTRACTION_BUTTONS = [
-    ("contraction_mild", "Contraction Mild", "contraction", "mild"),
-    ("contraction_medium", "Contraction Medium", "contraction", "medium"),
-    ("contraction_intense", "Contraction Intense", "contraction", "intense"),
+    (e.oid, e.name, e.press["event_type"], e.press.get("event_subtype", ""))
+    for e in ha.ENTITIES
+    if e.press and e.press["event_type"] == "contraction"
 ]
+
+STATE_TOPICS = {"state": STATE_TOPIC, "assessment": ASSESSMENT_TOPIC, "summary": SUMMARY_TOPIC}
 
 
 class MqttBridge:
-    def __init__(self, cfg, db=None):
+    def __init__(self, cfg, db=None, hub: ha.HaHub | None = None):
         self.cfg = cfg
         self.db = db  # used to serve baby/remote/history/request
+        # The integration's watch route. Every publish_* below tells it first,
+        # before the broker check, so the integration gets each change with or
+        # without MQTT.
+        self.hub = hub
         self._client: aiomqtt.Client | None = None
         self.on_event = None    # async (event_type, subtype, note, source, logged_at=None, value=None, value_unit=None) -> None
         self.on_connect = None  # async () -> None, called once per (re)connect
@@ -244,6 +212,8 @@ class MqttBridge:
         re-trigger every listening automation on each HA/broker restart. Best
         effort; no-op until the broker is connected.
         """
+        if self.hub:
+            await self.hub.fire("event", row)
         if self._client is None:
             return
         try:
@@ -252,6 +222,8 @@ class MqttBridge:
             log.warning("publish_event failed: %s", e)
 
     async def publish_state(self, stats: dict) -> None:
+        if self.hub:
+            await self.hub.update("state", stats)
         if self._client is None:
             return
         try:
@@ -293,9 +265,11 @@ class MqttBridge:
         (sensor.baby_contraction_assessment[_time]) read it via value_template,
         so an HA dashboard gets the same value the n8n input_text held.
         """
+        payload = {"text": (text or "")[:255], "time": time_str or ""}
+        if self.hub:
+            await self.hub.update("assessment", payload)
         if self._client is None:
             return
-        payload = {"text": (text or "")[:255], "time": time_str or ""}
         try:
             await self._client.publish(ASSESSMENT_TOPIC, json.dumps(payload),
                                        qos=0, retain=True)
@@ -305,9 +279,11 @@ class MqttBridge:
     async def publish_summary(self, text: str, time_str: str, source: str) -> None:
         """Publish the latest AI daily summary on `baby/summary` (retained), read
         by the sensor.baby_summary discovery entity."""
+        payload = {"text": (text or "")[:1000], "time": time_str or "", "source": source}
+        if self.hub:
+            await self.hub.update("summary", payload)
         if self._client is None:
             return
-        payload = {"text": (text or "")[:1000], "time": time_str or "", "source": source}
         try:
             await self._client.publish(SUMMARY_TOPIC, json.dumps(payload), qos=0, retain=True)
         except aiomqtt.MqttError as e:
@@ -323,11 +299,13 @@ class MqttBridge:
         One topic for HA automations to trigger on and branch by `kind`.
         Non-retained; best effort; no-op until the broker is connected.
         """
-        if self._client is None:
-            return
         payload = {"kind": kind, "title": title, "message": message}
         if extra:
             payload.update(extra)
+        if self.hub:
+            await self.hub.fire("alert", payload)
+        if self._client is None:
+            return
         try:
             await self._client.publish(ALERT_TOPIC, json.dumps(payload), qos=0, retain=False)
         except aiomqtt.MqttError as e:
@@ -369,83 +347,22 @@ class MqttBridge:
         c = self._client
         if c is None:
             return
+        # While the integration owns the tracker (SDD-013 D4), every config is
+        # cleared, so Home Assistant never has the same entity twice. An empty
+        # retained config removes the entity from Home Assistant.
+        owned = bool(self.hub and self.hub.owned)
         common = {"availability_topic": STATUS_TOPIC, "device": DEVICE}
-        for oid, name, tmpl, unit, device_class in SENSORS:
-            cfg = {
-                "name": name,
-                "unique_id": f"baby_{oid}",
-                "state_topic": STATE_TOPIC,
-                "value_template": tmpl,
-                **common,
-            }
-            if unit:
-                cfg["unit_of_measurement"] = unit
-            if device_class:
-                cfg["device_class"] = device_class
-            await c.publish(f"{DISCOVERY_PREFIX}/sensor/baby_tracker/{oid}/config",
-                            json.dumps(cfg), qos=1, retain=True)
-        # binary_sensor: sleeping
-        await c.publish(
-            f"{DISCOVERY_PREFIX}/binary_sensor/baby_tracker/sleeping/config",
-            json.dumps({
-                "name": "Sleeping",
-                "unique_id": "baby_sleeping",
-                "state_topic": STATE_TOPIC,
-                "value_template": "{{ 'ON' if value_json.is_sleeping else 'OFF' }}",
-                "device_class": "occupancy",
-                **common,
-            }), qos=1, retain=True)
-        # contraction AI assessment text sensors (only when the LLM is enabled)
-        if getattr(self.cfg, "ollama_enabled", False):
-            await c.publish(
-                f"{DISCOVERY_PREFIX}/sensor/baby_tracker/contraction_assessment/config",
-                json.dumps({
-                    "name": "Contraction Assessment",
-                    "unique_id": "baby_contraction_assessment",
-                    "state_topic": ASSESSMENT_TOPIC,
-                    "value_template": "{{ value_json.text }}",
-                    "icon": "mdi:timer-sand",
-                    **common,
-                }), qos=1, retain=True)
-            await c.publish(
-                f"{DISCOVERY_PREFIX}/sensor/baby_tracker/contraction_assessment_time/config",
-                json.dumps({
-                    "name": "Contraction Assessment Time",
-                    "unique_id": "baby_contraction_assessment_time",
-                    "state_topic": ASSESSMENT_TOPIC,
-                    "value_template": "{{ value_json.time }}",
-                    "icon": "mdi:clock-outline",
-                    **common,
-                }), qos=1, retain=True)
-        # AI daily summary text sensor (only when the feature is enabled)
-        if getattr(self.cfg, "summary_enabled", False):
-            await c.publish(
-                f"{DISCOVERY_PREFIX}/sensor/baby_tracker/summary/config",
-                json.dumps({
-                    "name": "Daily Summary",
-                    "unique_id": "baby_summary",
-                    "state_topic": SUMMARY_TOPIC,
-                    "value_template": "{{ value_json.text }}",
-                    "icon": "mdi:robot-happy-outline",
-                    **common,
-                }), qos=1, retain=True)
-        # buttons
-        contractions_shown = "tab.contractions" not in (getattr(self.cfg, "hidden_modules", None) or [])
-        for oid, name, et, st in BUTTONS + CONTRACTION_BUTTONS:
-            topic = f"{DISCOVERY_PREFIX}/button/baby_tracker/{oid}/config"
-            if et == "contraction" and not contractions_shown:
-                # an empty retained config removes the entity from Home Assistant
-                await c.publish(topic, "", qos=1, retain=True)
-                continue
-            press = {"event_type": et}
-            if st:
-                press["event_subtype"] = st
-            await c.publish(
-                topic,
-                json.dumps({
-                    "name": name,
-                    "unique_id": f"baby_btn_{oid}",
-                    "command_topic": EVENT_TOPIC,
-                    "payload_press": json.dumps(press),
-                    **common,
-                }), qos=1, retain=True)
+        for ent in ha.ENTITIES:
+            if owned or (not ent.when(self.cfg) and ent.clear_when_off):
+                await c.publish(ent.topic, "", qos=1, retain=True)
+            elif ent.when(self.cfg):
+                cfg = ha.discovery_config(ent, common, STATE_TOPICS, EVENT_TOPIC)
+                await c.publish(ent.topic, json.dumps(cfg), qos=1, retain=True)
+
+    @property
+    def connected(self) -> bool:
+        return self._client is not None
+
+    async def refresh_discovery(self) -> None:
+        """Publish or clear discovery now, after the owner changed."""
+        await self._publish_discovery()

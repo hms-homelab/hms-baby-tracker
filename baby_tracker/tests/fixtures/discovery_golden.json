@@ -1,0 +1,428 @@
+{
+ "contractions_hidden": {
+  "homeassistant/binary_sensor/baby_tracker/sleeping/config": [
+   "{\"name\": \"Sleeping\", \"unique_id\": \"baby_sleeping\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ 'ON' if value_json.is_sleeping else 'OFF' }}\", \"device_class\": \"occupancy\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/bath/config": [
+   "{\"name\": \"Bath\", \"unique_id\": \"baby_btn_bath\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"bath\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/both/config": [
+   "{\"name\": \"Both\", \"unique_id\": \"baby_btn_both\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"diaper\\\", \\\"event_subtype\\\": \\\"both\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/bottle/config": [
+   "{\"name\": \"Bottle\", \"unique_id\": \"baby_btn_bottle\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"feed\\\", \\\"event_subtype\\\": \\\"bottle\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/breast/config": [
+   "{\"name\": \"Breast\", \"unique_id\": \"baby_btn_breast\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"feed\\\", \\\"event_subtype\\\": \\\"breast\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/change/config": [
+   "{\"name\": \"Change\", \"unique_id\": \"baby_btn_change\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"diaper\\\", \\\"event_subtype\\\": \\\"change\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/contraction_intense/config": [
+   "",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/contraction_medium/config": [
+   "",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/contraction_mild/config": [
+   "",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/medicine/config": [
+   "{\"name\": \"Medicine\", \"unique_id\": \"baby_btn_medicine\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"medicine\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/pee/config": [
+   "{\"name\": \"Pee\", \"unique_id\": \"baby_btn_pee\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"diaper\\\", \\\"event_subtype\\\": \\\"pee\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/poop/config": [
+   "{\"name\": \"Poop\", \"unique_id\": \"baby_btn_poop\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"diaper\\\", \\\"event_subtype\\\": \\\"poop\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/pump_left/config": [
+   "{\"name\": \"Pump L\", \"unique_id\": \"baby_btn_pump_left\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"pump\\\", \\\"event_subtype\\\": \\\"left\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/pump_right/config": [
+   "{\"name\": \"Pump R\", \"unique_id\": \"baby_btn_pump_right\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"pump\\\", \\\"event_subtype\\\": \\\"right\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/sleep_end/config": [
+   "{\"name\": \"Sleep End\", \"unique_id\": \"baby_btn_sleep_end\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"sleep\\\", \\\"event_subtype\\\": \\\"end\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/sleep_start/config": [
+   "{\"name\": \"Sleep Start\", \"unique_id\": \"baby_btn_sleep_start\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"sleep\\\", \\\"event_subtype\\\": \\\"start\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/solid/config": [
+   "{\"name\": \"Solid\", \"unique_id\": \"baby_btn_solid\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"feed\\\", \\\"event_subtype\\\": \\\"solid\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/tummy/config": [
+   "{\"name\": \"Tummy\", \"unique_id\": \"baby_btn_tummy\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"tummy_time\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/contractions_today/config": [
+   "{\"name\": \"Contractions Today\", \"unique_id\": \"baby_contractions_today\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.contractions_today }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/diapers_today/config": [
+   "{\"name\": \"Diapers Today\", \"unique_id\": \"baby_diapers_today\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.diapers_today }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/feeds_today/config": [
+   "{\"name\": \"Feeds Today\", \"unique_id\": \"baby_feeds_today\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.feeds_today }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/get_ready/config": [
+   "{\"name\": \"Get Ready\", \"unique_id\": \"baby_get_ready\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.checklist_done }}/{{ value_json.checklist_total }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/last_diaper/config": [
+   "{\"name\": \"Last Diaper\", \"unique_id\": \"baby_last_diaper\", \"state_topic\": \"baby/state\", \"value_template\": \"{% if value_json.last_diaper_at %}{{ value_json.last_diaper_at }}{% endif %}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}, \"device_class\": \"timestamp\"}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/last_feed/config": [
+   "{\"name\": \"Last Feed\", \"unique_id\": \"baby_last_feed\", \"state_topic\": \"baby/state\", \"value_template\": \"{% if value_json.last_feed_at %}{{ value_json.last_feed_at }}{% endif %}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}, \"device_class\": \"timestamp\"}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/last_sleep/config": [
+   "{\"name\": \"Last Sleep\", \"unique_id\": \"baby_last_sleep\", \"state_topic\": \"baby/state\", \"value_template\": \"{% if value_json.last_sleep_at %}{{ value_json.last_sleep_at }}{% endif %}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}, \"device_class\": \"timestamp\"}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/sleep_today/config": [
+   "{\"name\": \"Sleep Today\", \"unique_id\": \"baby_sleep_today\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.sleep_total_today }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/supplies_low/config": [
+   "{\"name\": \"Low Supplies\", \"unique_id\": \"baby_supplies_low\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.supplies_low }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ]
+ },
+ "default": {
+  "homeassistant/binary_sensor/baby_tracker/sleeping/config": [
+   "{\"name\": \"Sleeping\", \"unique_id\": \"baby_sleeping\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ 'ON' if value_json.is_sleeping else 'OFF' }}\", \"device_class\": \"occupancy\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/bath/config": [
+   "{\"name\": \"Bath\", \"unique_id\": \"baby_btn_bath\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"bath\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/both/config": [
+   "{\"name\": \"Both\", \"unique_id\": \"baby_btn_both\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"diaper\\\", \\\"event_subtype\\\": \\\"both\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/bottle/config": [
+   "{\"name\": \"Bottle\", \"unique_id\": \"baby_btn_bottle\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"feed\\\", \\\"event_subtype\\\": \\\"bottle\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/breast/config": [
+   "{\"name\": \"Breast\", \"unique_id\": \"baby_btn_breast\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"feed\\\", \\\"event_subtype\\\": \\\"breast\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/change/config": [
+   "{\"name\": \"Change\", \"unique_id\": \"baby_btn_change\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"diaper\\\", \\\"event_subtype\\\": \\\"change\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/contraction_intense/config": [
+   "{\"name\": \"Contraction Intense\", \"unique_id\": \"baby_btn_contraction_intense\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"contraction\\\", \\\"event_subtype\\\": \\\"intense\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/contraction_medium/config": [
+   "{\"name\": \"Contraction Medium\", \"unique_id\": \"baby_btn_contraction_medium\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"contraction\\\", \\\"event_subtype\\\": \\\"medium\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/contraction_mild/config": [
+   "{\"name\": \"Contraction Mild\", \"unique_id\": \"baby_btn_contraction_mild\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"contraction\\\", \\\"event_subtype\\\": \\\"mild\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/medicine/config": [
+   "{\"name\": \"Medicine\", \"unique_id\": \"baby_btn_medicine\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"medicine\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/pee/config": [
+   "{\"name\": \"Pee\", \"unique_id\": \"baby_btn_pee\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"diaper\\\", \\\"event_subtype\\\": \\\"pee\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/poop/config": [
+   "{\"name\": \"Poop\", \"unique_id\": \"baby_btn_poop\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"diaper\\\", \\\"event_subtype\\\": \\\"poop\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/pump_left/config": [
+   "{\"name\": \"Pump L\", \"unique_id\": \"baby_btn_pump_left\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"pump\\\", \\\"event_subtype\\\": \\\"left\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/pump_right/config": [
+   "{\"name\": \"Pump R\", \"unique_id\": \"baby_btn_pump_right\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"pump\\\", \\\"event_subtype\\\": \\\"right\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/sleep_end/config": [
+   "{\"name\": \"Sleep End\", \"unique_id\": \"baby_btn_sleep_end\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"sleep\\\", \\\"event_subtype\\\": \\\"end\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/sleep_start/config": [
+   "{\"name\": \"Sleep Start\", \"unique_id\": \"baby_btn_sleep_start\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"sleep\\\", \\\"event_subtype\\\": \\\"start\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/solid/config": [
+   "{\"name\": \"Solid\", \"unique_id\": \"baby_btn_solid\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"feed\\\", \\\"event_subtype\\\": \\\"solid\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/tummy/config": [
+   "{\"name\": \"Tummy\", \"unique_id\": \"baby_btn_tummy\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"tummy_time\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/contractions_today/config": [
+   "{\"name\": \"Contractions Today\", \"unique_id\": \"baby_contractions_today\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.contractions_today }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/diapers_today/config": [
+   "{\"name\": \"Diapers Today\", \"unique_id\": \"baby_diapers_today\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.diapers_today }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/feeds_today/config": [
+   "{\"name\": \"Feeds Today\", \"unique_id\": \"baby_feeds_today\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.feeds_today }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/get_ready/config": [
+   "{\"name\": \"Get Ready\", \"unique_id\": \"baby_get_ready\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.checklist_done }}/{{ value_json.checklist_total }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/last_diaper/config": [
+   "{\"name\": \"Last Diaper\", \"unique_id\": \"baby_last_diaper\", \"state_topic\": \"baby/state\", \"value_template\": \"{% if value_json.last_diaper_at %}{{ value_json.last_diaper_at }}{% endif %}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}, \"device_class\": \"timestamp\"}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/last_feed/config": [
+   "{\"name\": \"Last Feed\", \"unique_id\": \"baby_last_feed\", \"state_topic\": \"baby/state\", \"value_template\": \"{% if value_json.last_feed_at %}{{ value_json.last_feed_at }}{% endif %}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}, \"device_class\": \"timestamp\"}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/last_sleep/config": [
+   "{\"name\": \"Last Sleep\", \"unique_id\": \"baby_last_sleep\", \"state_topic\": \"baby/state\", \"value_template\": \"{% if value_json.last_sleep_at %}{{ value_json.last_sleep_at }}{% endif %}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}, \"device_class\": \"timestamp\"}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/sleep_today/config": [
+   "{\"name\": \"Sleep Today\", \"unique_id\": \"baby_sleep_today\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.sleep_total_today }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/supplies_low/config": [
+   "{\"name\": \"Low Supplies\", \"unique_id\": \"baby_supplies_low\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.supplies_low }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ]
+ },
+ "everything_on": {
+  "homeassistant/binary_sensor/baby_tracker/sleeping/config": [
+   "{\"name\": \"Sleeping\", \"unique_id\": \"baby_sleeping\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ 'ON' if value_json.is_sleeping else 'OFF' }}\", \"device_class\": \"occupancy\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/bath/config": [
+   "{\"name\": \"Bath\", \"unique_id\": \"baby_btn_bath\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"bath\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/both/config": [
+   "{\"name\": \"Both\", \"unique_id\": \"baby_btn_both\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"diaper\\\", \\\"event_subtype\\\": \\\"both\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/bottle/config": [
+   "{\"name\": \"Bottle\", \"unique_id\": \"baby_btn_bottle\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"feed\\\", \\\"event_subtype\\\": \\\"bottle\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/breast/config": [
+   "{\"name\": \"Breast\", \"unique_id\": \"baby_btn_breast\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"feed\\\", \\\"event_subtype\\\": \\\"breast\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/change/config": [
+   "{\"name\": \"Change\", \"unique_id\": \"baby_btn_change\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"diaper\\\", \\\"event_subtype\\\": \\\"change\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/contraction_intense/config": [
+   "{\"name\": \"Contraction Intense\", \"unique_id\": \"baby_btn_contraction_intense\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"contraction\\\", \\\"event_subtype\\\": \\\"intense\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/contraction_medium/config": [
+   "{\"name\": \"Contraction Medium\", \"unique_id\": \"baby_btn_contraction_medium\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"contraction\\\", \\\"event_subtype\\\": \\\"medium\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/contraction_mild/config": [
+   "{\"name\": \"Contraction Mild\", \"unique_id\": \"baby_btn_contraction_mild\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"contraction\\\", \\\"event_subtype\\\": \\\"mild\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/medicine/config": [
+   "{\"name\": \"Medicine\", \"unique_id\": \"baby_btn_medicine\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"medicine\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/pee/config": [
+   "{\"name\": \"Pee\", \"unique_id\": \"baby_btn_pee\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"diaper\\\", \\\"event_subtype\\\": \\\"pee\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/poop/config": [
+   "{\"name\": \"Poop\", \"unique_id\": \"baby_btn_poop\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"diaper\\\", \\\"event_subtype\\\": \\\"poop\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/pump_left/config": [
+   "{\"name\": \"Pump L\", \"unique_id\": \"baby_btn_pump_left\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"pump\\\", \\\"event_subtype\\\": \\\"left\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/pump_right/config": [
+   "{\"name\": \"Pump R\", \"unique_id\": \"baby_btn_pump_right\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"pump\\\", \\\"event_subtype\\\": \\\"right\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/sleep_end/config": [
+   "{\"name\": \"Sleep End\", \"unique_id\": \"baby_btn_sleep_end\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"sleep\\\", \\\"event_subtype\\\": \\\"end\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/sleep_start/config": [
+   "{\"name\": \"Sleep Start\", \"unique_id\": \"baby_btn_sleep_start\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"sleep\\\", \\\"event_subtype\\\": \\\"start\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/solid/config": [
+   "{\"name\": \"Solid\", \"unique_id\": \"baby_btn_solid\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"feed\\\", \\\"event_subtype\\\": \\\"solid\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/button/baby_tracker/tummy/config": [
+   "{\"name\": \"Tummy\", \"unique_id\": \"baby_btn_tummy\", \"command_topic\": \"baby/remote/event\", \"payload_press\": \"{\\\"event_type\\\": \\\"tummy_time\\\"}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/contraction_assessment/config": [
+   "{\"name\": \"Contraction Assessment\", \"unique_id\": \"baby_contraction_assessment\", \"state_topic\": \"baby/assessment\", \"value_template\": \"{{ value_json.text }}\", \"icon\": \"mdi:timer-sand\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/contraction_assessment_time/config": [
+   "{\"name\": \"Contraction Assessment Time\", \"unique_id\": \"baby_contraction_assessment_time\", \"state_topic\": \"baby/assessment\", \"value_template\": \"{{ value_json.time }}\", \"icon\": \"mdi:clock-outline\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/contractions_today/config": [
+   "{\"name\": \"Contractions Today\", \"unique_id\": \"baby_contractions_today\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.contractions_today }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/diapers_today/config": [
+   "{\"name\": \"Diapers Today\", \"unique_id\": \"baby_diapers_today\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.diapers_today }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/feeds_today/config": [
+   "{\"name\": \"Feeds Today\", \"unique_id\": \"baby_feeds_today\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.feeds_today }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/get_ready/config": [
+   "{\"name\": \"Get Ready\", \"unique_id\": \"baby_get_ready\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.checklist_done }}/{{ value_json.checklist_total }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/last_diaper/config": [
+   "{\"name\": \"Last Diaper\", \"unique_id\": \"baby_last_diaper\", \"state_topic\": \"baby/state\", \"value_template\": \"{% if value_json.last_diaper_at %}{{ value_json.last_diaper_at }}{% endif %}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}, \"device_class\": \"timestamp\"}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/last_feed/config": [
+   "{\"name\": \"Last Feed\", \"unique_id\": \"baby_last_feed\", \"state_topic\": \"baby/state\", \"value_template\": \"{% if value_json.last_feed_at %}{{ value_json.last_feed_at }}{% endif %}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}, \"device_class\": \"timestamp\"}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/last_sleep/config": [
+   "{\"name\": \"Last Sleep\", \"unique_id\": \"baby_last_sleep\", \"state_topic\": \"baby/state\", \"value_template\": \"{% if value_json.last_sleep_at %}{{ value_json.last_sleep_at }}{% endif %}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}, \"device_class\": \"timestamp\"}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/sleep_today/config": [
+   "{\"name\": \"Sleep Today\", \"unique_id\": \"baby_sleep_today\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.sleep_total_today }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/summary/config": [
+   "{\"name\": \"Daily Summary\", \"unique_id\": \"baby_summary\", \"state_topic\": \"baby/summary\", \"value_template\": \"{{ value_json.text }}\", \"icon\": \"mdi:robot-happy-outline\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ],
+  "homeassistant/sensor/baby_tracker/supplies_low/config": [
+   "{\"name\": \"Low Supplies\", \"unique_id\": \"baby_supplies_low\", \"state_topic\": \"baby/state\", \"value_template\": \"{{ value_json.supplies_low }}\", \"availability_topic\": \"baby/status\", \"device\": {\"identifiers\": [\"baby_tracker\"], \"name\": \"Baby Tracker\", \"manufacturer\": \"Smart Home Maestro\", \"model\": \"Baby Tracker App\"}}",
+   true,
+   1
+  ]
+ }
+}

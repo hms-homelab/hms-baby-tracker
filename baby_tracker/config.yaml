@@ -20,6 +20,10 @@ hassio_api: true
 homeassistant_api: true
 services:
   - mqtt:want
+# SDD-013: the add-on announces itself to Home Assistant, which then offers the
+# HMS Baby Remote integration (domain hms_baby_remote) under Discovered.
+discovery:
+  - hms_baby_remote
 map:
   - addon_config:rw
 options:

@@ -18,12 +18,12 @@ import uuid
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from fastapi import Body, FastAPI
+from fastapi import Body, FastAPI, WebSocket
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import assessment, display, i18n, ingest, llm, summary, supplies
+from . import assessment, display, ha, i18n, ingest, llm, summary, supplies
 from .config import Config
 from .db import Database, EXPORT_TABLES, default_checklist
 from .mqtt import MqttBridge
@@ -150,6 +150,12 @@ class ReminderPatch(BaseModel):
     enabled: bool | None = None
 
 
+class OwnerIn(BaseModel):
+    """The Home Assistant taking the tracker over from MQTT (SDD-013 D4)."""
+    ha_id: str
+    name: str | None = None
+
+
 class ChecklistIn(BaseModel):
     label: str
 
@@ -163,7 +169,8 @@ class ChecklistPatch(BaseModel):
 def create_app(cfg: Config | None = None) -> FastAPI:
     cfg = cfg or Config.load()
     db = Database(cfg.db_path, cfg.timezone, cfg.database_url, cfg.time_format)
-    mqtt = MqttBridge(cfg, db)
+    hub = ha.HaHub(cfg)
+    mqtt = MqttBridge(cfg, db, hub)
     reminders = Reminders(cfg, mqtt=mqtt, db=db)
 
     async def state_stats() -> dict:
@@ -202,7 +209,9 @@ def create_app(cfg: Config | None = None) -> FastAPI:
         _token["v"] = tok
         return tok
 
-    _slug = {"v": "", "next_try": 0.0, "warned": False}
+    # `host` is the add-on's hostname on Home Assistant's internal network, from
+    # the same Supervisor answer; the integration is announced at it (SDD-013).
+    _slug = {"v": "", "host": "", "next_try": 0.0, "warned": False}
 
     async def addon_slug() -> str:
         """This add-on's Supervisor slug, for links into its own pages.
@@ -247,12 +256,14 @@ def create_app(cfg: Config | None = None) -> FastAPI:
         if r.status_code >= 400:
             return _miss("supervisor /addons/self/info returned HTTP %s", r.status_code)
         try:
-            slug = ((r.json() or {}).get("data") or {}).get("slug") or ""
+            info = (r.json() or {}).get("data") or {}
         except ValueError as e:
             return _miss("supervisor /addons/self/info gave no JSON: %s", e)
+        slug = info.get("slug") or ""
         if not slug:
             return _miss("supervisor /addons/self/info carried no slug")
         _slug["v"] = slug
+        _slug["host"] = info.get("hostname") or ""
         _slug["warned"] = False
         log.info("add-on slug resolved: %s", slug)
         return slug
@@ -374,13 +385,33 @@ def create_app(cfg: Config | None = None) -> FastAPI:
 
         mqtt.on_connect = on_connect
         task = asyncio.create_task(mqtt.run())
+        # SDD-013: the integration's summary sensor starts from the last summary,
+        # not empty until the next one is written.
+        if cfg.summary_enabled:
+            with contextlib.suppress(Exception):
+                latest = await db.latest_summary()
+                if latest:
+                    await hub.update("summary", {"text": latest.get("text"),
+                                                 "source": latest.get("source")})
         with contextlib.suppress(Exception):
             await publish_state_now()
             await reminders.refresh_display()
+        async def announce_when_known():
+            """Offer the integration in Home Assistant (add-on only; no-op
+            standalone). Waits out a Supervisor that does not answer yet, on
+            the slug lookup's own cooldown."""
+            if not cfg.supervisor_token:
+                return
+            while not await addon_slug():
+                await asyncio.sleep(SLUG_RETRY_SECONDS)
+            await ha.announce(cfg, _slug["host"])
+
+        announce = asyncio.create_task(announce_when_known())
         try:
             yield
         finally:
             reminders.shutdown()
+            announce.cancel()
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await task
@@ -495,7 +526,48 @@ def create_app(cfg: Config | None = None) -> FastAPI:
                 "server_language": display.device_lang(cfg),
                 "hidden_modules": hidden,
                 "time_format": normalize_time_format(cfg.time_format),
-                "addon_slug": await addon_slug()}
+                "addon_slug": await addon_slug(),
+                # SDD-013: what the HMS Baby Remote integration checks at setup
+                "server_id": hub.server_id, "version": hub.version,
+                "features": ha.FEATURES}
+
+    # --- Home Assistant integration (SDD-013) ------------------------------
+    @app.websocket("/api/ha/watch")
+    async def ha_watch(ws: WebSocket):
+        await hub.serve(ws)
+
+    @app.get("/api/ha/owner")
+    async def get_ha_owner():
+        return {"owner": hub.owner}
+
+    @app.put("/api/ha/owner")
+    async def put_ha_owner(body: OwnerIn):
+        """The integration takes the tracker over: MQTT discovery is cleared.
+
+        Refused while MQTT is set up but its broker is away, because the
+        configs could not be cleared and Home Assistant would show each entity
+        twice. The Baby Remote and the other baby/* topics are not touched.
+        """
+        if mqtt.enabled and not mqtt.connected:
+            return JSONResponse({"error": "The MQTT broker is not reachable, so the MQTT "
+                                 "entities cannot be removed yet. Try again shortly."},
+                                status_code=503)
+        other = hub.claim(body.ha_id, body.name or "")
+        if other:
+            return JSONResponse({"error": f"Already set up in {other.get('name')}",
+                                 "owner": other.get("name")}, status_code=409)
+        await mqtt.refresh_discovery()
+        log.info("Home Assistant %s took over from MQTT discovery", hub.owner.get("name"))
+        return {"owner": hub.owner}
+
+    @app.delete("/api/ha/owner")
+    async def delete_ha_owner(body: dict = Body(default={})):
+        """The integration was removed: MQTT discovery comes back."""
+        if not hub.release(body.get("ha_id")):
+            return JSONResponse({"error": "owned by another Home Assistant"}, status_code=409)
+        await mqtt.refresh_discovery()
+        log.info("Home Assistant integration released the tracker; MQTT discovery is back")
+        return {"owner": None}
 
     # --- AI daily summary (SDD-003) ---------------------------------------
     @app.get("/api/summary")
