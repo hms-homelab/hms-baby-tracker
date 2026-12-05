@@ -1,6 +1,6 @@
 # SDD-010: Alerts speak the chosen language (amends SDD-004)
 
-Status: IMPLEMENTED on `main` (d7fe85a, PR #15), not released
+Status: RELEASED in 2026.6.0 (2026-12-05; d7fe85a, PR #15)
 Amends: SDD-004 (multi-language): these are the parts of the app that SDD-004 did
 not reach
 Origin: issue #9, comments of 2026-09-21 ("The alerts are not translated and

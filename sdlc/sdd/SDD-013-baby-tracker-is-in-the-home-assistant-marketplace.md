@@ -1,7 +1,8 @@
 # SDD-013: Baby Tracker is in the Home Assistant Marketplace
 
 Status: APPROVED 2026-12-05, Albin: "yes go" (decisions in section 10). Add-on side
-BUILT on branch `sdd013-ha-watch` (section 11), not released. Integration repo
+RELEASED in 2026.6.0 (2026-12-05, PR #18; Albin: "verion 1.0.1 yes", then 2026.6.0
+because Home Assistant reads 1.0.1 as older than 2026.5.4). Integration repo
 `hms-homelab/hms-baby-remote-homeassistant` created 2026-12-05 at 1.0.0 (Albin: "yes do
 create the repo at 1.0.0"), CI green, no release yet (section 12)
 Origin: Albin, 2026-12-05: "I want to do that with the add on of the hms-baby-tracker,
