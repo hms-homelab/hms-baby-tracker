@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026.6.0 - 2026-12-05
 
 - **new: Home Assistant without MQTT, for the HMS Baby Remote integration
   (SDD-013).** A websocket at `/api/ha/watch` sends the add-on's entities once on
@@ -11,6 +11,16 @@
   ids, so nothing shows twice; removing it brings MQTT discovery back. The Baby
   Remote and every other `baby/*` topic are unchanged. MQTT discovery now comes
   from the same entity table, and publishes exactly the configs it did before.
+  The integration: https://github.com/hms-homelab/hms-baby-remote-homeassistant
+- **new: contraction buttons in Home Assistant (SDD-011, #11).** Contraction Mild,
+  Medium and Intense as buttons, so a Zigbee or WiFi button logs a rated
+  contraction through Home Assistant with one press. They show while the
+  Contractions tab is shown and are removed when it is hidden.
+- **fixed: Home Assistant alerts speak the language picked in the app (SDD-010,
+  #9).** A language picked in the app's menu is now the server's too (the add-on
+  option still wins when it names one); the feed and pump alerts translate the
+  subtype and side; the fever alert and the supply reminders are no longer
+  English only (en, es, fr, nl).
 
 ## 2026.5.4 - 2026-09-05
 
