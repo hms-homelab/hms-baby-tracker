@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import datetime as dt
 
+from . import i18n
+
 
 def _parse(iso: str | None) -> dt.datetime | None:
     if not iso:
@@ -114,26 +116,33 @@ async def reconcile_low_flag(db, sid: int) -> dict | None:
     return s
 
 
-def reminder_text(s: dict, reasons: list[str]) -> tuple[str, str]:
-    """(title, message) for a supply reminder covering the given reasons."""
+def reminder_text(s: dict, reasons: list[str], t=None) -> tuple[str, str]:
+    """(title, message) for a supply reminder covering the given reasons.
+
+    SDD-010: `t(key, **vars)` translates (the scheduler passes its own, in the
+    alert's language); without one the text is English, as before.
+    """
+    if t is None:
+        def t(key, **vars):
+            return i18n.t(key, "en", **vars)
     name = s.get("name") or s.get("category") or "Supply"
     qty = s.get("quantity")
     unit = s.get("unit") or ""
     unit_s = f" {unit}" if unit else ""
     if "low" in reasons and "due" in reasons:
-        title = f"🧴 {name}: low + refill due"
+        title = "🧴 " + t("alert.supplyLowDueTitle", name=name)
     elif "low" in reasons:
-        title = f"🧴 Low supply: {name}"
+        title = "🧴 " + t("alert.supplyLowTitle", name=name)
     else:
-        title = f"🧴 Refill due: {name}"
+        title = "🧴 " + t("alert.supplyDueTitle", name=name)
     bits = []
     if "low" in reasons:
         thr = s.get("low_threshold")
-        left = f"{_fmt(qty)}{unit_s} left"
-        bits.append(f"{left}" + (f" (refill at {_fmt(thr)}{unit_s})" if thr is not None else ""))
+        left = t("alert.supplyLeft", qty=f"{_fmt(qty)}{unit_s}")
+        bits.append(left + (t("alert.supplyRefillAt", thr=f"{_fmt(thr)}{unit_s}") if thr is not None else ""))
     if "due" in reasons:
-        bits.append(f"due for a refill (every {int(s['refill_days'])} days)")
-    message = f"{name} is " + "; ".join(bits) + "."
+        bits.append(t("alert.supplyDue", days=int(s["refill_days"])))
+    message = t("alert.supplyMsg", name=name, parts="; ".join(bits))
     return title, message
 
 

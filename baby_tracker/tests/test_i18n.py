@@ -181,15 +181,17 @@ def test_no_orphaned_catalog_keys():
     blob = "".join((WEB / f).read_text(encoding="utf-8")
                    for f in ("app.js", "editor.js", "index.html"))
     py = "".join((Path(__file__).resolve().parent.parent / "app" / f).read_text(encoding="utf-8")
-                 for f in ("display.py", "scheduler.py", "i18n.py", "db.py"))
+                 for f in ("display.py", "scheduler.py", "i18n.py", "db.py",
+                           "main.py", "supplies.py"))   # SDD-010: fever, supply alerts
     orphans = []
     for k in sorted(en):
         if k.endswith(("_one", "_other")):
             continue
         if f'"{k}"' in blob or f'"{k}"' in py:
             continue
-        # Built by concatenation: "supplyCat." + c, "device.sub." + subtype.
-        if k.startswith(("supplyCat.", "device.sub.")):
+        # Built by concatenation: "supplyCat." + c, "device.sub." + subtype,
+        # and SDD-010's alert labels "alert.sub." + subtype, "alert.side." + side.
+        if k.startswith(("supplyCat.", "device.sub.", "alert.sub.", "alert.side.")):
             continue
         orphans.append(k)
     assert not orphans, f"catalog keys nothing references: {orphans}"
