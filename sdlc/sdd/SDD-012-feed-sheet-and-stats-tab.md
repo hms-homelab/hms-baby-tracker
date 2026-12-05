@@ -1,6 +1,6 @@
 # SDD-012: The feed sheet and the Stats tab (contributed, issue #14)
 
-Status: PROPOSED
+Status: ACCEPTED (order decided 2026-12-04), not built
 Origin: issue #14, by TuureParviainen, with a working branch
 (`TuureParviainen/hms-baby-tracker`, `feat/feed-dialog-stats`, 7 commits,
 20 files, +2778 / -73, 247 tests passing per the issue)
@@ -52,6 +52,11 @@ an SDD first. This SDD is that SDD. Open decisions:
 4. **The old-notes reader**: in, as an opt-in tool with its preview, or left out.
 5. **i18n**: every new string (sheet, Stats tab, reader) goes through SDD-004's
    keys, filled for `en`, `es`, `fr`, `nl`.
+
+**Decided (maintainer, 2026-12-04):** the feature is accepted and lands in the
+contributor's order, as small PRs: (1) the fixes, (2) the data model, (3) the
+feed sheet, (4) the Stats tab, built on SDD-009's time windows and UTC
+`logged_at`. Still open: the old-notes reader (decision 4).
 
 ## 4. Review checklist for each PR
 
