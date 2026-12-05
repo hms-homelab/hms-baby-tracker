@@ -1,7 +1,14 @@
-#!/usr/bin/env bashio
+#!/usr/bin/with-contenv bashio
 # shellcheck shell=bash
 #
 # Baby Tracker add-on entrypoint.
+#
+# `with-contenv`, not `env`: the base image runs under s6-overlay, which resets
+# the environment for what it starts, so SUPERVISOR_TOKEN never reached this
+# script or the app ("no supervisor token found" on a real install, 2026-12-05).
+# Without it there is no Supervisor discovery, no MQTT service lookup and no
+# add-on slug. with-contenv puts the container's environment back, as in Home
+# Assistant's own add-ons.
 #
 # MQTT broker resolution — Supervisor auto-discovery is the PRIMARY path and the
 # default for ~90% of installs: with the Mosquitto add-on (or any add-on that

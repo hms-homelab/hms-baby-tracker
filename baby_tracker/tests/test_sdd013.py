@@ -261,6 +261,14 @@ def test_standalone_announces_nothing():
     assert asyncio.run(ha.announce(Config(supervisor_token=None), "host")) is False
 
 
+def test_run_sh_gets_the_container_environment():
+    """s6-overlay resets the environment unless the script asks for it back, so
+    with `#!/usr/bin/env bashio` the Supervisor token never arrived (found on a
+    real install, 2026-12-05) and the add-on could not announce itself."""
+    first = (Path(__file__).parent.parent / "run.sh").read_text().splitlines()[0]
+    assert first == "#!/usr/bin/with-contenv bashio"
+
+
 def test_config_yaml_declares_the_discovery_service():
     text = (Path(__file__).parent.parent / "config.yaml").read_text()
     assert "discovery:\n  - " + ha.DISCOVERY_SERVICE in text

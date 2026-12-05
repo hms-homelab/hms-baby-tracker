@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026.6.1 - 2026-12-05
+
+- **fixed: the add-on gets its Supervisor token.** `run.sh` started with
+  `#!/usr/bin/env bashio`, and the base image's s6-overlay resets the environment
+  for what it starts, so the Supervisor's token never reached the add-on ("no
+  supervisor token found" in the log). It now starts with
+  `#!/usr/bin/with-contenv bashio`, as Home Assistant's own add-ons do. With the
+  token the add-on announces itself, so the HMS Baby Remote integration shows up
+  under Discovered (SDD-013), the Mosquitto add-on is found without setting
+  `mqtt_host`, and links into the add-on (the Configuration link, the reminder
+  link) work.
+
 ## 2026.6.0 - 2026-12-05
 
 - **new: Home Assistant without MQTT, for the HMS Baby Remote integration
