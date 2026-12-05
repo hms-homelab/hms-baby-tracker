@@ -224,7 +224,13 @@ gets a note on the issue once the table lands.
   sources: the Supervisor accepts any service the add-on lists, and Home Assistant
   starts the config flow of the integration whose domain is that service.
 - Both images carry `VERSION`, so the snapshot and `/api/config` report it.
-- Tests: 228 pass (211 before, 17 new).
+- `websockets==13.1` in `requirements.txt`: without a websocket library uvicorn
+  answers every upgrade with 404, so the watch route was dead under uvicorn while the
+  TestClient tests passed. Found by running the integration's own client against the
+  add-on under uvicorn; a test now holds the dependency.
+- Tests: 229 pass (211 before, 18 new). End to end under uvicorn with the
+  integration's client: 27-entity snapshot, a button press arriving as two `state`
+  frames and an `event`, a note as an `event`, a second claim refused, release.
 - Not built here: the services (D3) need no new add-on route, they call the existing
   ones (`/api/event`, `/api/note`, `/api/summary`, the reminder, supply and checklist
   routes); the contraction assessment is not stored, so the integration's two

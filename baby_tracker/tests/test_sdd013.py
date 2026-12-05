@@ -272,6 +272,18 @@ def _client(tmp_path, **kw):
     return TestClient(create_app(Config(data_dir=tmp_path, mqtt_host="", **kw)))
 
 
+def test_uvicorn_can_serve_the_watch_route():
+    """Without a websocket library uvicorn answers every upgrade with 404
+    ("No supported WebSocket library detected"), so /api/ha/watch would be dead
+    in the add-on while the TestClient tests, which skip uvicorn, still pass.
+    Found running the integration's client against the add-on, 2026-12-05."""
+    import importlib.util
+
+    reqs = (Path(__file__).parent.parent / "requirements.txt").read_text()
+    assert "websockets==" in reqs
+    assert importlib.util.find_spec("websockets") is not None
+
+
 def test_config_lists_the_watch_feature(tmp_path):
     with _client(tmp_path) as c:
         body = c.get("/api/config").json()
