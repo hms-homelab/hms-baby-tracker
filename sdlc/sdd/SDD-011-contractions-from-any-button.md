@@ -1,6 +1,6 @@
 # SDD-011: Contractions from any button (amends SDD-002)
 
-Status: IMPLEMENTED on branch sdd011-contraction-buttons, not released
+Status: IMPLEMENTED on `main` (2ad46a0, PR #15), not released
 Amends: SDD-002 (the Contractions tab)
 Origin: issue #11 ("Add mild, medium, intense contraction reporting via mqtt ...
 a WiFi or ZigBee remote to track the time and intensity")

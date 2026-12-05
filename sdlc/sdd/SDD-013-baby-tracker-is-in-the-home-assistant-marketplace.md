@@ -1,0 +1,194 @@
+# SDD-013: Baby Tracker is in the Home Assistant Marketplace
+
+Status: APPROVED 2026-12-05, Albin: "yes go" (decisions in section 10), nothing built
+Origin: Albin, 2026-12-05: "I want to do that with the add on of the hms-baby-tracker,
+but we need to create an integration that works with it"
+Baseline: 2026.5.4 (`main` 100ff07)
+Precedent: the CpapDash integration, `hms-homelab/cpapdash-homeassistant` 1.0.1
+(released 2026-12-04), built the same way for hms-cpap.
+
+## 1. Why an integration, and not the add-on
+
+Home Assistant 2026.11 built HACS in as the **Marketplace**. It lists custom
+integrations, dashboard cards, themes and template macros. It does not list add-ons
+(apps): "HACS does not handle apps", and the community add-on repository does not take
+third party add-ons. So the add-on stays a repository a user adds
+(`hms-homelab/hms-baby-tracker`, slug `baby_tracker`).
+
+What can be listed is a **companion integration**: a small Home Assistant integration
+that talks to the add-on (or the standalone Docker image) over its HTTP API and turns
+its state into entities, buttons, services and events, set up from Settings > Devices,
+with **no MQTT broker needed**.
+
+Today a user without Mosquitto gets no entities at all: `run.sh` logs "bridge disabled"
+and the Baby Tracker device never appears.
+
+## 2. What exists today (checked against `main` 100ff07)
+
+- **MQTT discovery** (`app/mqtt.py` `_publish_discovery`), one device, identifiers
+  `["baby_tracker"]`, manufacturer "Smart Home Maestro":
+  - 9 sensors (`SENSORS`): last feed, last diaper, last sleep (timestamps), feeds,
+    diapers, sleep and contractions today, Get Ready (`done/total`), low supplies.
+    unique_ids `baby_<oid>`, all read from the retained `baby/state` JSON.
+  - 1 binary sensor: sleeping (`baby_sleeping`, occupancy).
+  - 2 sensors only while `ollama_enabled`: contraction assessment and its time.
+  - 1 sensor only while `summary_enabled`: daily summary (`baby_summary`).
+  - 14 buttons (`BUTTONS`, unique_ids `baby_btn_<oid>`), each publishes
+    `{"event_type","event_subtype"}` on `baby/remote/event`.
+  - 3 contraction buttons (SDD-011), only while the Contractions tab is shown.
+  - So 24 entities on a default install, 30 with everything on.
+- **MQTT that is not Home Assistant**: the Baby Remote (ESP32) uses `baby/remote/event`,
+  `baby/remote/display`, `baby/remote/alert`, `baby/remote/reminder` and the history
+  backfill topics. Automations can trigger on `baby/event` (every logged event) and
+  `baby/alert` (pump due, supplies, reminders).
+- **HTTP API** on port 8099 (`app/main.py`), no auth: `/api/log`, `/api/event` (POST,
+  PATCH, DELETE), `/api/note`, `/api/config`, `/api/summary` (GET, POST), `/api/growth`,
+  `/api/supplies` (+ adjust, refill), `/api/reminders` (+ log, snooze),
+  `/api/checklist` (+ reset), `/healthz`. No push route: the web UI re-reads after
+  each change.
+- **The add-on** publishes no port (`ingress: true`, `ingress_port: 8099`, no `ports:`),
+  so inside Home Assistant it is reachable on the internal network as
+  `http://<repo-hash>-baby-tracker:8099` and not from the LAN. The standalone image
+  (`Dockerfile.standalone`) publishes 8099 on the LAN.
+- **Name collisions in the Marketplace** (checked 2026-12-05 against `hacs/default`):
+  domain `baby_tracker` is taken (wtadler/ha-baby-tracker), `babytracker` is taken
+  (Lukelumia/HA_Baby-Tracker), `baby_logger` and `ha_baby_tracker` too, and three of them
+  are named "Baby Tracker". Both our domain and display name must differ (D2).
+
+## 3. Goal
+
+A user installs the integration from the Marketplace, the add-on is found on its own,
+one click adds it, and the same entities MQTT gives today appear (plus services and
+events for automations), with or without Mosquitto. The Baby Remote keeps working over
+MQTT exactly as today.
+
+## 4. Decision (proposed)
+
+D-numbers point at section 9 where Albin has a choice.
+
+1. **Its own public repo** (D1), MIT, one `custom_components/<domain>/` (D2), `hacs.json`,
+   `brand/icon.png` (the add-on's icon), README, CONTRIBUTING, tests, GitHub Actions
+   (hassfest, the HACS action with `category: integration`, pytest with an 80% coverage
+   floor). Same layout as `cpapdash-homeassistant`.
+2. **The add-on describes its own entities** (the CpapDash design). A new websocket
+   route `/api/ha/watch` sends one `snapshot` frame on connect (server info, devices,
+   entities with name, component, device class, unit, icon, state; actions), then one
+   `state` frame per change. The frame format is the CpapDash one (`hello`, `ping`/`pong`,
+   `snapshot`, `state`, `available`), so the integration's client and coordinator are a
+   near copy. The entity list moves out of `mqtt.py` into one table that both MQTT
+   discovery and the watch route read, so the two can never disagree.
+3. **Push, no polling** (D6). The integration is `iot_class: local_push`. The add-on
+   sends a frame from the same place it publishes `baby/state` today
+   (`ingest_and_broadcast`, the scheduler, summary and assessment writes). A dropped
+   socket marks the entities unavailable and reconnects with a backoff; the snapshot after
+   a reconnect is the truth.
+4. **Buttons**: every MQTT button, same names; pressing one POSTs `/api/event`, which
+   takes the same path as a Baby Remote press (`ingest_and_broadcast`).
+5. **Services** (D3), for automations and scripts:
+   - `log_event` (type, subtype, optional time to backfill, note, value),
+   - `add_note`,
+   - `generate_summary` (counts against the daily cap, as "Summarize now"),
+   - `reminder_log`, `reminder_snooze`,
+   - `supply_adjust`, `supply_refill`,
+   - `checklist_reset`.
+6. **Home Assistant events** (D3): each logged event fires `<domain>_event` and each alert
+   fires `<domain>_alert`, carrying what `baby/event` and `baby/alert` carry today, so
+   automations work without MQTT. The MQTT topics stay.
+7. **Discovery** (D5):
+   - the add-on announces itself to the Supervisor (`discovery: [<domain>]` in
+     `config.yaml`, a POST to `/discovery` from `run.sh` with host and port 8099), so
+     the integration shows up under Discovered with the URL filled in;
+   - a typed URL for the standalone Docker image (default `http://homeassistant.local:8099`);
+   - optional: mDNS `_hmsbaby._tcp` from the standalone image.
+8. **MQTT and the integration never both create entities** (D4). When the integration is
+   set up, it claims the tracker (`PUT /api/ha/owner`, CpapDash's route shape); the add-on
+   then clears its retained discovery configs (an empty retained payload, as it already
+   does for hidden contraction buttons) and stops publishing them. The integration
+   re-registers the MQTT entities under the same entity ids, so recorder history and
+   statistics continue. Removing the integration releases the claim and MQTT discovery
+   comes back. **Only the Home Assistant discovery stops**: the Baby Remote topics,
+   `baby/state`, `baby/event` and `baby/alert` keep going.
+9. **Version check**: the config flow reads `/api/config` and refuses an add-on that does
+   not list the `ha_watch` feature, with a message to update the add-on.
+10. **Translations**: en, nl, es, fr (the add-on's languages), `translations/<lang>.json`.
+11. **Copy**: README and listing in neutral voice, no "you/your", nothing medical (the AI
+    summary is a recap, not advice). The README links to the add-on repository with the
+    "Add repository to my Home Assistant" button.
+
+## 5. What it is not
+
+- Not a replacement for the add-on: the integration holds no data, the add-on keeps the
+  database, the web UI, reminders, the AI summary and the Baby Remote.
+- Not a cloud integration: it talks to the add-on on the internal network or the LAN.
+- Not a new UI: the Ingress panel stays the place to log and edit.
+- No auth on the API (D7), as today.
+
+## 6. Marketplace requirements (as of 2026-12-01, same list CpapDash met)
+
+- Public repo, issues on, description and topics, an OSI license GitHub recognises.
+- `manifest.json`: `domain`, `name`, `version` (= the release tag), `documentation`,
+  `issue_tracker`, `codeowners`, `iot_class`, `config_flow: true`, `integration_type`.
+- `translations/en.json`, `brand/icon.png`, `hacs.json` with `name` and the minimum
+  Home Assistant version.
+- hassfest and the HACS action passing with nothing ignored; a full GitHub release.
+- Submission: a PR to `hacs/default` adding the repo to `integration`, from the owner's
+  personal account. Until it merges, the
+  `my.home-assistant.io/redirect/marketplace_repository/?owner=hms-homelab&repository=<repo>&category=integration`
+  link installs it.
+
+## 7. The add-on repo, alongside
+
+- `repository.yaml` maintainer is a personal Gmail; a support address instead (Albin
+  names it).
+- The "Add repository to my Home Assistant" badge in the README if missing, and GitHub
+  topics (`home-assistant-addon`, `home-assistant`, `hassio-addon`).
+
+## 8. Order
+
+1. Albin decides section 9.
+2. Add-on release (version is Albin's): the shared entity table, `/api/ha/watch`,
+   `/api/ha/owner`, the `ha_watch` feature in `/api/config`, the Supervisor discovery
+   announce, the HA-events payloads. Tests first, MQTT parity test (the table produces the
+   same discovery configs as today).
+3. The integration repo: config flow, coordinator, platforms, services, events, takeover,
+   translations, tests, CI.
+4. Prove it on the hub's Home Assistant: with and without Mosquitto, the MQTT to
+   integration move keeping entity history, the Baby Remote still working, removal giving
+   the entities back to MQTT. Screenshots for Albin's OK.
+5. First release, Marketplace link in both READMEs, then Albin's `hacs/default` PR.
+
+## 9. Albin decides
+
+| # | Question | Recommendation |
+|---|---|---|
+| D1 | Repo name | `hms-homelab/hms-baby-tracker-homeassistant` |
+| D2 | Domain and display name (`baby_tracker`, `babytracker` and "Baby Tracker" are taken) | Albin, 2026-12-05: "hms baby remote can be done". Read as: display name "HMS Baby Remote", domain `hms_baby_remote` (free in `hacs/default` on 2026-12-05). To confirm |
+| D3 | Scope of the first release | everything (entities, buttons, services, events), as CpapDash did |
+| D4 | MQTT alongside | the integration takes over Home Assistant discovery only; Baby Remote and `baby/*` topics untouched; same entity ids so history carries |
+| D5 | Discovery | Supervisor discovery + typed URL; mDNS for the standalone image left out until someone asks |
+| D6 | Updates | push over `/api/ha/watch`, no polling |
+| D7 | Auth | none, as today (internal network inside Home Assistant; trusted LAN for standalone) |
+| D8 | Who submits to `hacs/default` | Albin's personal account |
+| D9 | Where it falls against SDD-012 (feed sheet, Stats tab, accepted, not built) | after SDD-012 ships, so the entity table includes its new fields once |
+| D10 | Support address for `repository.yaml` and the integration's codeowners | Albin's to name |
+
+## 10. Decided (Albin, 2026-12-05)
+
+Answered one by one, each against the recommendation above.
+
+| # | Decision |
+|---|---|
+| D1 | Repo `hms-homelab/hms-baby-remote-homeassistant` (public, MIT) |
+| D2 | Display name "HMS Baby Remote", domain `hms_baby_remote` ("hms baby remote can be done", then confirmed) |
+| D3 | Everything in the first release: entities, buttons, services, Home Assistant events |
+| D4 | The integration takes over Home Assistant discovery only; Baby Remote and `baby/*` topics untouched; same entity ids so history carries |
+| D5 | Supervisor discovery for the add-on + typed URL for the standalone image; no mDNS |
+| D6 | Push over `/api/ha/watch`, no polling |
+| D7 | No auth |
+| D8 | The `hacs/default` PR from Albin's personal account (Marketplace rule) |
+| D9 | **Before SDD-012**: this is built first; SDD-012 adds its feed fields to the shared entity table when it lands |
+| D10 | Support address `support@shmaestro.com` ("there's already one u can use support@shmaestro.com"), in `repository.yaml` now and in the integration's README |
+
+Consequence of D9 for section 8: step 2 starts now on `main` 100ff07. The shared entity
+table is the one place SDD-012 has to touch for Home Assistant, so the contributor's branch
+gets a note on the issue once the table lands.
