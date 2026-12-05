@@ -81,6 +81,9 @@ fewer diapers than yesterday, a fever).
   today's counts, contractions today, get-ready progress, low supplies, the daily
   summary), a `binary_sensor` for "currently sleeping", and a `button.*` for each
   action.
+- **Or without MQTT, through the HMS Baby Remote integration** (2026.6.0+): the
+  same entities, plus actions and events for automations, pushed as they change.
+  See [Home Assistant integration](#home-assistant-integration).
 - **One unified alerts bus**: every actionable alert (fever, supply low /
   refill-due, feed / pump reminders) fires on `baby/alert` with a `kind` field,
   so a single HA automation can notify any phone you like. Every stored event
@@ -150,6 +153,20 @@ payload: {"event_type": "contraction", "event_subtype": "mild"}
 You'll want an MQTT broker (e.g. the Mosquitto add-on) for the remote and the
 native entities. Credentials are auto-discovered through the `mqtt` service. Full
 reference: [`baby_tracker/DOCS.md`](baby_tracker/DOCS.md).
+
+### Home Assistant integration
+
+[![Open the HMS Baby Remote integration in the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=hms-homelab&repository=hms-baby-remote-homeassistant&category=integration)
+
+**[HMS Baby Remote](https://github.com/hms-homelab/hms-baby-remote-homeassistant)**
+brings the tracker into Home Assistant without an MQTT broker: the same sensors and
+buttons, actions (log an event, a note, the daily summary, reminders, supplies,
+the checklist) and the events `hms_baby_remote_event` and `hms_baby_remote_alert`
+for automations, pushed as they change. From 2026.6.1 the add-on announces itself,
+so the integration shows up under **Settings → Devices & services** as discovered.
+Once set up it takes the entities over from MQTT discovery under the same entity
+ids, so their history continues; the ESP32 remote and the `baby/*` topics keep
+working. Removing it brings MQTT discovery back.
 
 ## Run standalone (without Home Assistant)
 
